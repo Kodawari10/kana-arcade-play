@@ -97,6 +97,8 @@
     (u.kanji || []).forEach(function (ch) {
       var k = kanjiByCh(ch); if (!k) return;
       q.push({ kind: "kanji", id: k.id, type: "meaning", prompt: "What does 「" + k.ch + "」 mean?", options: null, answer: k.meaning, ch: k.ch });
+      var rq = N3 === k.level ? wordReadingQ(k) : null;
+      if (rq) q.push(rq);
     });
     if (u.reading) {
       var r = readingById(u.reading);
@@ -116,6 +118,26 @@
     // shuffle & trim; for items without options, create distractors later in UI
     for (var i = q.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = q[i]; q[i] = q[j]; q[j] = t; }
     return q.slice(0, n);
+  }
+
+  // 読み (reading): for N3 kanji, read a real example word (open-anki-jlpt-decks) written with it.
+  // Wrong choices are readings of other real example words of similar length, never made-up kana.
+  var N3 = "N3";
+  function wordReadingQ(k) {
+    var words = (k.examples || []).filter(function (e) { return e.kanji && e.kana && e.kanji !== e.kana && e.kanji.length > 1; });
+    if (!words.length) return null;
+    var w = words[Math.floor(Math.random() * words.length)];
+    var pool = [];
+    (KD && KD.KANJI || []).forEach(function (o) {
+      (o.examples || []).forEach(function (e) {
+        if (e.kana && e.kana !== w.kana && e.kanji !== w.kanji && Math.abs(e.kana.length - w.kana.length) <= 1 && pool.indexOf(e.kana) < 0) pool.push(e.kana);
+      });
+    });
+    shuffleInPlace(pool);
+    var opts = [w.kana].concat(pool.slice(0, 3));
+    if (opts.length < 4) return null;
+    shuffleInPlace(opts);
+    return { kind: "kanji", id: k.id, type: "read", prompt: "How do you read 「" + w.kanji + "」?", options: opts, answer: w.kana, ch: k.ch, word: w };
   }
 
   function shuffleInPlace(q) {

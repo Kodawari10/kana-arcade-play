@@ -265,7 +265,7 @@
     $("learnProgress").textContent = (qi + 1) + " / " + queue.length;
     $("learnFeedback").textContent = ""; $("learnFeedback").className = "learnFeedback";
     $("learnPrompt").innerHTML = esc(item.prompt);
-    $("learnSub").textContent = item.kind === "kanji" ? "Pick the meaning" : (item.kind === "grammar" ? "Grammar" : item.kind === "listen" ? "Listening · tap 🔊 to replay" : "Comprehension");
+    $("learnSub").textContent = item.kind === "kanji" ? (item.type === "read" ? "Pick the reading (よみ)" : "Pick the meaning") : (item.kind === "grammar" ? "Grammar" : item.kind === "listen" ? "Listening · tap 🔊 to replay" : "Comprehension");
     $("learnTypeRow").classList.add("hidden");
     $("learnHear").classList.toggle("hidden", item.kind !== "listen");
     if (item.kind === "listen" && item.kana) speak(item.kana);
@@ -285,8 +285,10 @@
       b.disabled = true;
     });
     $("learnFeedback").className = "learnFeedback " + (ok ? "good" : "bad");
-    $("learnFeedback").textContent = ok ? "✓" : ("✗ " + item.answer);
-    setTimeout(function () { qi++; nextPathQ(); }, ok ? 600 : 1200);
+    var w = item.type === "read" && item.word;
+    $("learnFeedback").textContent = w ? ((ok ? "✓ " : "✗ ") + w.kanji + " = " + w.kana + " (" + w.ro + ") · " + w.en) : (ok ? "✓" : ("✗ " + item.answer));
+    if (w) speak(w.kana);
+    setTimeout(function () { qi++; nextPathQ(); }, w ? (ok ? 1400 : 2000) : (ok ? 600 : 1200));
   }
 
   function finishPath() {
