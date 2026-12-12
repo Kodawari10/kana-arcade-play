@@ -106,9 +106,16 @@
         q.push({ kind: "reading", id: r.id, type: "comp", prompt: qq.q, options: qq.options.slice(), answer: qq.answer });
       });
     }
+    // N3 units list their own real deck words (open-anki-jlpt-decks): always ask a few of them
+    var uw = unitWords(u), wq = [];
+    if (uw.length) {
+      shuffleInPlace(uw.slice()).slice(0, Math.min(3, n)).forEach(function (it) {
+        wq.push({ kind: "vocab", id: it.id, type: "meaning", prompt: "What does 「" + (it.kanji || it.kana) + "」" + (it.kanji ? "（" + it.kana + "）" : "") + " mean?", options: null, answer: it.en, item: it });
+      });
+    }
     // fill with vocab meaning from decks if short
     var V = root.KA_VOCAB;
-    if (V && q.length < n) {
+    if (V && !uw.length && q.length < n) {
       (u.decks || []).forEach(function (deck) {
         V.items(deck).slice(0, 6).forEach(function (it) {
           q.push({ kind: "vocab", id: it.id, type: "meaning", prompt: it.kana + (it.kanji ? "（" + it.kanji + "）" : ""), options: null, answer: it.en, item: it });
@@ -117,7 +124,19 @@
     }
     // shuffle & trim; for items without options, create distractors later in UI
     for (var i = q.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = q[i]; q[i] = q[j]; q[j] = t; }
+    if (wq.length) return shuffleInPlace(q.slice(0, n - wq.length).concat(wq));
     return q.slice(0, n);
+  }
+
+  // Words of a unit (u.vocab = item ids). Read from the N3 pack itself so a word is never
+  // swapped for a lower-level word that shares its id.
+  function unitWords(u) {
+    if (!u || !u.vocab || !u.vocab.length) return [];
+    var pack = root.KA_N3_PACK || (typeof global !== "undefined" ? global.KA_N3_PACK : null);
+    var src = (pack && pack.ITEMS) || (root.KA_VOCAB_DATA && root.KA_VOCAB_DATA.ITEMS) || [];
+    var map = {};
+    src.forEach(function (it) { map[it.id] = it; });
+    return u.vocab.map(function (id) { return map[id]; }).filter(Boolean);
   }
 
   // 読み (reading): for N3 kanji, read a real example word (open-anki-jlpt-decks) written with it.
@@ -217,7 +236,7 @@
     kanjiByCh: kanjiByCh, kanjiForLevel: kanjiForLevel, grammarById: grammarById, readingById: readingById,
     markKanaDone: markKanaDone, unitPass: unitPass, levelPass: levelPass,
     isLevelUnlocked: isLevelUnlocked, isUnitUnlocked: isUnitUnlocked, proficiency: proficiency,
-    checkpointQuiz: checkpointQuiz, levelTest: levelTest, listenQs: listenQs, withOptions: withOptions, rubyHtml: rubyHtml,
+    checkpointQuiz: checkpointQuiz, unitWords: unitWords, levelTest: levelTest, listenQs: listenQs, withOptions: withOptions, rubyHtml: rubyHtml,
     counts: function () {
       var g = (GD && GD.GRAMMAR) || [];
       var r = (RD && RD.READINGS) || [];

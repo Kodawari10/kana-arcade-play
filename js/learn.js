@@ -185,8 +185,17 @@
       html += '</div><div id="psKanjiDetail" class="psKanjiDetail tips">Tap a kanji</div></div>';
     }
 
-    // Vocab decks shortcut
-    if (u.decks && u.decks.length) {
+    // N3 unit words (real deck words, tap to hear); other levels keep the deck shortcuts
+    var uWords = P.unitWords ? P.unitWords(u) : [];
+    if (uWords.length) {
+      html += '<div class="psBlock"><h3>💬 Words in this unit <span class="tips">(' + uWords.length + ')</span></h3><div class="psWords" id="psWords">';
+      uWords.forEach(function (it, i) {
+        var kj = it.kanji ? (P.furiganaOn() ? P.rubyHtml(it.kanji, it.kana) : esc(it.kanji) + " <span class='psWKana'>" + esc(it.kana) + "</span>") : esc(it.kana);
+        html += '<button type="button" class="psWord' + (i >= 12 ? " hidden" : "") + '" data-i="' + i + '" aria-label="' + esc((it.kanji || it.kana) + " " + it.kana + ", " + it.en + ". Tap to hear") + '"><span class="psWJp" lang="ja">' + kj + '</span><span class="psWRo">' + esc(it.ro) + '</span><span class="psWEn">' + esc(it.en) + "</span></button>";
+      });
+      html += "</div>" + (uWords.length > 12 ? '<div class="psActions"><button type="button" class="alt small" id="psWordsMore">Show all ' + uWords.length + " words</button></div>" : "") +
+        '<p class="tips">Tap a word to hear it. From the JLPT N3 deck (open-anki-jlpt-decks).</p></div>';
+    } else if (u.decks && u.decks.length) {
       html += '<div class="psBlock"><h3>💬 Vocab decks</h3><div class="psActions">';
       u.decks.forEach(function (did) {
         var d = V.deck(did); if (!d) return;
@@ -228,6 +237,14 @@
           (ex ? "<div style='margin-top:6px'>" + ex + "</div>" : "");
       });
     });
+    ps.querySelectorAll(".psWord").forEach(function (b) {
+      b.addEventListener("click", function () { var it = uWords[+b.dataset.i]; if (it) speak(it.kana); });
+    });
+    var more = $("psWordsMore");
+    if (more) more.onclick = function () {
+      ps.querySelectorAll(".psWord.hidden").forEach(function (b) { b.classList.remove("hidden"); });
+      more.remove();
+    };
     ps.querySelectorAll(".pathDeck").forEach(function (b) {
       b.addEventListener("click", function () { openDeck(b.dataset.deck); });
     });
