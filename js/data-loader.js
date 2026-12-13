@@ -8,7 +8,8 @@
     grammar: "js/grammar-data.js",
     reading: "js/reading-data.js",
     path: "js/path-data.js",
-    n3: "js/n3-pack.js"
+    n3: "js/n3-pack.js",
+    n2: "js/n2-pack.js"
   };
   var CORE = ["vocab", "kanji", "grammar", "reading", "path"];
   var loaded = {}, inflight = {};

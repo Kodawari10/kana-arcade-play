@@ -97,7 +97,7 @@
     (u.kanji || []).forEach(function (ch) {
       var k = kanjiByCh(ch); if (!k) return;
       q.push({ kind: "kanji", id: k.id, type: "meaning", prompt: "What does 「" + k.ch + "」 mean?", options: null, answer: k.meaning, ch: k.ch });
-      var rq = N3 === k.level ? wordReadingQ(k) : null;
+      var rq = (N3 === k.level || k.level === "N2") ? wordReadingQ(k) : null;
       if (rq) q.push(rq);
     });
     if (u.reading) {
@@ -132,7 +132,8 @@
   // swapped for a lower-level word that shares its id.
   function unitWords(u) {
     if (!u || !u.vocab || !u.vocab.length) return [];
-    var pack = root.KA_N3_PACK || (typeof global !== "undefined" ? global.KA_N3_PACK : null);
+    var name = u.level === "N2" ? "KA_N2_PACK" : "KA_N3_PACK";
+    var pack = root[name] || (typeof global !== "undefined" ? global[name] : null);
     var src = (pack && pack.ITEMS) || (root.KA_VOCAB_DATA && root.KA_VOCAB_DATA.ITEMS) || [];
     var map = {};
     src.forEach(function (it) { map[it.id] = it; });
@@ -181,7 +182,7 @@
       var pool = shuffleInPlace(raw.filter(function (x) { return x.kind === kind; }).slice());
       return pool.slice(0, n);
     }
-    if (levelId === "N3") {
+    if (levelId === "N3" || levelId === "N2") {
       // JLPT-like sections: vocab, grammar, reading (listening reuses reading/grammar with a listen tag)
       var q = take("vocab", 7).concat(take("grammar", 7), take("kanji", 5), take("reading", 5), listenQs(levelId, 4));
       if (q.length < 20) {
@@ -254,7 +255,9 @@
         readingsN3: r.filter(function (x) { return x.level === "N3"; }).length,
         unitsN5: unitsFor("N5").length,
         unitsN4: unitsFor("N4").length,
-        unitsN3: unitsFor("N3").length
+        unitsN3: unitsFor("N3").length,
+        kanjiN2: kanjiForLevel("N2").length,
+        unitsN2: unitsFor("N2").length
       };
     }
   };

@@ -90,8 +90,8 @@
 
   function openLevel(levelId) {
     if (!P) return;
-    if (levelId === "N3" && root.KA_DATA && root.KA_DATA.ensure) {
-      root.KA_DATA.ensure(["n3"]).then(function () {
+    if ((levelId === "N3" || levelId === "N2") && root.KA_DATA && root.KA_DATA.ensure) {
+      root.KA_DATA.ensure(levelId === "N2" ? ["n3", "n2"] : ["n3"]).then(function () {
         if (root.KA_PATH && root.KA_PATH.syncData) root.KA_PATH.syncData();
         if (root.KA_VOCAB && root.KA_VOCAB.syncData) root.KA_VOCAB.syncData();
         P = root.KA_PATH; V = root.KA_VOCAB;
@@ -136,7 +136,9 @@
     html += "</div>";
     var allDone = units.every(function (u) { return st.units[u.id] && st.units[u.id].best >= 60; });
     var lp = st.levels[levelId];
-    if (allDone) {
+    if (allDone && levelId === "N2") {
+      html += '<p class="tips">🌱 N2 has just begun: the N2 level test opens when all N2 units are here. More units are coming.</p>';
+    } else if (allDone) {
       html += '<div class="psActions"><button type="button" id="pathLevelTest" class="learnMode">📝 ' + esc(lv.name) + ' level test<span>JLPT-style · pass ~60%</span></button></div>';
       if (lp && lp.passed) html += '<p class="tips">🏅 Badge earned · best ' + lp.best + "%</p>";
     } else {
@@ -194,7 +196,7 @@
         html += '<button type="button" class="psWord' + (i >= 12 ? " hidden" : "") + '" data-i="' + i + '" aria-label="' + esc((it.kanji || it.kana) + " " + it.kana + ", " + it.en + ". Tap to hear") + '"><span class="psWJp" lang="ja">' + kj + '</span><span class="psWRo">' + esc(it.ro) + '</span><span class="psWEn">' + esc(it.en) + "</span></button>";
       });
       html += "</div>" + (uWords.length > 12 ? '<div class="psActions"><button type="button" class="alt small" id="psWordsMore">Show all ' + uWords.length + " words</button></div>" : "") +
-        '<p class="tips">Tap a word to hear it. From the JLPT N3 deck (open-anki-jlpt-decks).</p></div>';
+        '<p class="tips">Tap a word to hear it. From the JLPT ' + esc(u.level) + ' deck (open-anki-jlpt-decks).</p></div>';
     } else if (u.decks && u.decks.length) {
       html += '<div class="psBlock"><h3>💬 Vocab decks</h3><div class="psActions">';
       u.decks.forEach(function (did) {
