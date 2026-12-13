@@ -542,6 +542,8 @@ h2.moreHead { font-size: 17px; color: #d9c4ff; text-shadow: 0 0 8px #7b3cff; }
 
 /* 💡 memory hints */
 .hintNote { color: #fff3b0; }
+.originNote { color: #c9f2ff; }
+.originNote b { color: #8fe8ff; font-family: 'Hiragino Maru Gothic ProN','Hiragino Sans','Yu Gothic','Meiryo','Noto Sans CJK JP',sans-serif; }
 .hintNote b { color: #ffe94d; font-family: 'Hiragino Maru Gothic ProN','Hiragino Sans','Yu Gothic','Meiryo','Noto Sans CJK JP',sans-serif; }
 /* ⚡ quick drill */
 .drillBtn { margin-top: -4px; }

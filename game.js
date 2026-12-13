@@ -423,6 +423,11 @@
     var b = KH.baseOf(ch);
     return "<span class='hintNote'> · 💡 " + (b ? "like <b lang='ja'>" + b + "</b>: " : "") + escHTML(h).replace(/[\u3040-\u30ff]/g, "<b lang='ja'>$&</b>") + "</span>";
   }
+  // 📜 kana roots: the kanji a kana grew from (voiced kana borrow the plain kana's root)
+  function originHTML(ch) {
+    var O = window.KA_ORIGIN, t = O && ch && ch.length === 1 ? O.text(ch) : ""; if (!t) return "";
+    return "<span class='originNote'> · 📜 " + escHTML(t).replace(/[\u3040-\u30ff\u4e00-\u9fff]/g, "<b lang='ja'>$&</b>") + "</span>";
+  }
   // tap a kana in the grid / practice list: say it out loud and show it big in the speech line
   function hearKana(btn, lineId) {
     var ch = btn.dataset.ch, ro = romajiOf(ch), line = $(lineId);
@@ -432,6 +437,7 @@
     else if (settings.muted) msg = "<b lang='ja'>" + ch + "</b> = " + ro + " · sound is off, tap 🔇 to hear it";
     else { V.speak(ch, { force: true }); msg = "🔊 <b lang='ja'>" + ch + "</b> = " + ro + (V.hasJapaneseVoice ? "" : " · add a Japanese voice in your device settings for the best sound"); }
     msg += hintHTML(ch); // 💡 memory hint
+    msg += originHTML(ch); // 📜 which kanji it grew from
     if (window.KA_TWIN) msg += window.KA_TWIN.chip(ch, ROWS); // 👯 its hiragana/katakana twin, tap to hear
     if (line) { line.innerHTML = msg; line.classList.remove("hidden"); }
   }
