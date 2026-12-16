@@ -542,6 +542,9 @@ h2.moreHead { font-size: 17px; color: #d9c4ff; text-shadow: 0 0 8px #7b3cff; }
 
 /* 💡 memory hints */
 .hintNote { color: #fff3b0; }
+.wordNote { color: #ffe3f1; }
+.wordNote b { color: #ffb8dc; font-family: 'Hiragino Maru Gothic ProN','Hiragino Sans','Yu Gothic','Meiryo','Noto Sans CJK JP',sans-serif; }
+.wordNote u { text-decoration: none; background: rgba(255,184,220,.28); border-radius: 5px; padding: 0 2px; box-shadow: inset 0 -2px 0 #ff8cc6; }
 .originNote { color: #c9f2ff; }
 .originNote b { color: #8fe8ff; font-family: 'Hiragino Maru Gothic ProN','Hiragino Sans','Yu Gothic','Meiryo','Noto Sans CJK JP',sans-serif; }
 .hintNote b { color: #ffe94d; font-family: 'Hiragino Maru Gothic ProN','Hiragino Sans','Yu Gothic','Meiryo','Noto Sans CJK JP',sans-serif; }
