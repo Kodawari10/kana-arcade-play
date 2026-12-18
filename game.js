@@ -170,7 +170,7 @@
       G.review = REV.start(reviewItems); G.level = 2; G.lucky = null;
     }
     showBanner();
-    input.value = ""; input.classList.remove("bad");
+    disarmBad(); input.value = ""; input.classList.remove("bad");
   }
   function speed() { // fraction of screen height per second
     var fallTime = Math.max(2.6, 9.5 * Math.pow(0.9, G.level - 1));
@@ -472,25 +472,43 @@
     return G.enemies.some(function (e) { return !(hit && hit.word && e === hit) && e.answers.some(function (a) { return a.length > str.length && a.indexOf(str) === 0; }); });
   }
   var swallowN = 0; // after a word ending in ん fires on "n", a second "n" right away is quietly ignored
+  var badTimer = 0, badSnap = ""; // the mistyped text, so a correction is not wiped with it
+  function disarmBad() {
+    if (badTimer) { clearTimeout(badTimer); badTimer = 0; }
+    badSnap = "";
+  }
+  function armBad(v) {
+    badSnap = v;
+    if (badTimer) clearTimeout(badTimer);
+    badTimer = setTimeout(function () {
+      badTimer = 0;
+      if (input.value === badSnap) { input.value = ""; input.classList.remove("bad"); }
+      badSnap = "";
+    }, 220);
+  }
   function handleTyped() {
     if (state !== "play") return;
     var v = input.value.toLowerCase().replace(/[^a-z]/g, "");
+    // letters typed after a mistake belong to the next kana; a backspace keeps what is left
+    if (badSnap && v.indexOf(badSnap) === 0 && v.length > badSnap.length) { v = v.slice(badSnap.length); disarmBad(); }
+    else if (badSnap && v !== badSnap) disarmBad();
     if (v !== input.value) input.value = v;
-    if (!v) return;
+    if (!v) { input.classList.remove("bad"); return; }
     var hit = lowestMatching(v, true);
-    if (hit && !isLongerPrefix(v, hit)) { var nEnd = hit.word && /n$/.test(v); kill(hit); input.value = ""; if (nEnd) swallowN = Date.now(); return; }
-    if (hit || lowestMatching(v, false)) { input.classList.remove("bad"); return; }
-    if (v === "n" && Date.now() - swallowN < 700) { swallowN = 0; input.value = ""; return; }
+    if (hit && !isLongerPrefix(v, hit)) { var nEnd = hit.word && /n$/.test(v); disarmBad(); kill(hit); input.value = ""; if (nEnd) swallowN = Date.now(); return; }
+    if (hit || lowestMatching(v, false)) { disarmBad(); input.classList.remove("bad"); return; }
+    if (v === "n" && Date.now() - swallowN < 700) { disarmBad(); swallowN = 0; input.value = ""; return; }
     // not a prefix of anything: maybe earlier chars completed an answer (e.g. "n" then "k", or "ne" then "ka" while ねこ falls)
     for (var cut = v.length - 1; cut >= 1; cut--) {
       var prev = lowestMatching(v.slice(0, cut), true);
-      if (prev) { kill(prev); input.value = v.slice(cut); handleTyped(); return; }
+      if (prev) { disarmBad(); kill(prev); input.value = v.slice(cut); handleTyped(); return; }
     }
     decodeWrong(currentTarget(), v); wrongAnswer(); input.classList.add("bad");
-    setTimeout(function () { input.value = ""; input.classList.remove("bad"); }, 220);
+    armBad(v);
   }
   function submitTyped() {
     var v = input.value.toLowerCase(); if (!v || state !== "play") return;
+    disarmBad();
     var hit = lowestMatching(v, true);
     if (hit) kill(hit); else { decodeWrong(currentTarget(), v); wrongAnswer(); }
     input.value = "";
@@ -1646,7 +1664,16 @@
       fb.className = "drillFeedback good"; fb.innerHTML = "✓ <b lang='ja'>" + r.ch + "</b> = " + r.answer + (r.firstTry ? " · すごい!" : "");
       setTimeout(function () { if (drill) drillRender(); }, calm() ? 900 : 650);
     } else {
-      if (btn) { btn.classList.add("wrong"); btn.disabled = true; } sfx.wrong && sfx.wrong();
+      if (btn) {
+        var hadFocus = document.activeElement === btn;
+        btn.classList.add("wrong"); btn.disabled = true;
+        // disabling the focused choice drops focus to the page; keep it on a choice that still works
+        if (hadFocus) {
+          var all = $("drillChoices").querySelectorAll(".drillAns"), i = Array.prototype.indexOf.call(all, btn), nxt = null, j;
+          for (j = 1; j <= all.length; j++) { var c = all[(i + j) % all.length]; if (c && !c.disabled) { nxt = c; break; } }
+          if (nxt) nxt.focus({ preventScroll: true });
+        }
+      } sfx.wrong && sfx.wrong();
       fb.className = "drillFeedback bad";
       fb.innerHTML = "✗ not " + escHTML(v) + ": <b lang='ja'>" + r.ch + "</b> = <b class='ro'>" + r.answer + "</b>" + hintHTML(r.ch) + (r.again ? " <small>(it comes back once more)</small>" : "");
       sayKana(r.ch);
