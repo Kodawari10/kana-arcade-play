@@ -223,7 +223,7 @@
 
   // Furigana HTML: wrap kanji with ruby using parallel kana string when lengths allow; else show kana below
   function rubyHtml(kanji, kana) {
-    if (!furiganaOn() || !kanji) return escape(kanji || kana || "");
+    if (!furiganaOn() || !kanji) return "<span lang='ja'>" + escape(kanji || kana || "") + "</span>";
     if (!kana || kanji === kana) return "<span lang='ja'>" + escape(kanji) + "</span>";
     return "<ruby lang='ja'>" + escape(kanji) + "<rt>" + escape(kana) + "</rt></ruby>";
   }

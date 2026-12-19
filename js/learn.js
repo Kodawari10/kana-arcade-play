@@ -232,7 +232,7 @@
         var ex = (k.examples || []).map(function (e) {
           var kj = e.kanji || e.kj || e.kana || e.jp || "";
           var ka = e.kana || e.jp || "";
-          return "<div>" + (P.furiganaOn() ? P.rubyHtml(kj, ka) : esc(kj)) + " · " + esc(e.ro) + " — " + esc(e.en) + "</div>";
+          return "<div>" + (P.furiganaOn() ? P.rubyHtml(kj, ka) : "<span lang='ja'>" + esc(kj) + "</span>") + " · " + esc(e.ro) + " — " + esc(e.en) + "</div>";
         }).join("");
         det.innerHTML = "<b lang='ja' style='font-size:1.6em'>" + esc(k.ch) + "</b> " + esc(k.meaning) +
           "<br>音 <span lang='ja'>" + esc(on) + "</span> · 訓 <span lang='ja'>" + esc(kun) + "</span> · " + (k.strokes || "?") + " strokes" +
@@ -410,7 +410,7 @@
     } else {
       var ruby = "";
       if (item.kanji) {
-        ruby = (P && P.furiganaOn()) ? (P.rubyHtml(item.kanji, item.kana) + " ") : ("<span class='learnKanji'>" + esc(item.kanji) + "</span> ");
+        ruby = (P && P.furiganaOn()) ? (P.rubyHtml(item.kanji, item.kana) + " ") : ("<span class='learnKanji' lang='ja'>" + esc(item.kanji) + "</span> ");
       }
       $("learnPrompt").innerHTML = ruby + "<b lang='ja' class='learnKana'>" + esc(item.kana) + "</b>";
       $("learnSub").textContent = item.note || (item.kind === "p" ? "What does this phrase mean?" : "What does this mean?");
