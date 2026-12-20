@@ -348,6 +348,8 @@
       if (hint) msg += "\n💡 " + hint;
       setFeedback(msg, "good");
       burst(["🍡"]);
+      // 🔊 Say the matched sound out loud (quiet when the game is muted).
+      try { if (root.KA_VOICE) root.KA_VOICE.speak(res.card.hira); } catch (e) {}
     } else if (res.event === "miss") {
       setFeedback(line("miss"), "bad");
       var wait = calm() ? CALM_MS : MISS_MS;
