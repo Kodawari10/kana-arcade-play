@@ -137,7 +137,7 @@
     var allDone = units.every(function (u) { return st.units[u.id] && st.units[u.id].best >= 60; });
     var lp = st.levels[levelId];
     if (allDone && levelId === "N2") {
-      html += '<p class="tips">🌱 N2 has just begun: the N2 level test opens when all N2 units are here. More units are coming.</p>';
+      html += '<p class="tips">🌱 N2 is still growing: the N2 level test opens when all N2 units are here. More N2 word units are coming.</p>';
     } else if (allDone) {
       html += '<div class="psActions"><button type="button" id="pathLevelTest" class="learnMode">📝 ' + esc(lv.name) + ' level test<span>JLPT-style · pass ~60%</span></button></div>';
       if (lp && lp.passed) html += '<p class="tips">🏅 Badge earned · best ' + lp.best + "%</p>";

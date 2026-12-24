@@ -124,6 +124,17 @@
     }
     // shuffle & trim; for items without options, create distractors later in UI
     for (var i = q.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = q[i]; q[i] = q[j]; q[j] = t; }
+    // v74: an N2 "more words" unit (no kanji of its own) asks all its checkpoint questions about its words:
+    // meanings, plus 読み (how do you read 「明け方」?) for words written with kanji.
+    if (wq.length && u.level === "N2" && !(u.kanji || []).length) {
+      var picked = shuffleInPlace(uw.slice()).slice(0, n), qs = [];
+      var ki = 0;
+      picked.forEach(function (it) {
+        var rq = it.kanji && (ki++ % 2 === 1) ? vocabReadingQ(it) : null;
+        qs.push(rq || { kind: "vocab", id: it.id, type: "meaning", prompt: "What does 「" + (it.kanji || it.kana) + "」" + (it.kanji ? "（" + it.kana + "）" : "") + " mean?", options: null, answer: it.en, item: it });
+      });
+      return shuffleInPlace(qs);
+    }
     if (wq.length) return shuffleInPlace(q.slice(0, n - wq.length).concat(wq));
     return q.slice(0, n);
   }
@@ -142,6 +153,20 @@
 
   // 読み (reading): for N3 kanji, read a real example word (open-anki-jlpt-decks) written with it.
   // Wrong choices are readings of other real example words of similar length, never made-up kana.
+  // 読み for a unit word: wrong choices are readings of other real words of similar length, never made-up kana.
+  function vocabReadingQ(it) {
+    var pool = [], V = root.KA_VOCAB;
+    var items = (V && V.items) ? V.items(null, "w") : [];
+    items.forEach(function (o) {
+      if (o.kana && o.kana !== it.kana && (o.kanji || o.kana) !== it.kanji && Math.abs(o.kana.length - it.kana.length) <= 1 && pool.indexOf(o.kana) < 0) pool.push(o.kana);
+    });
+    shuffleInPlace(pool);
+    var opts = [it.kana].concat(pool.slice(0, 3));
+    if (opts.length < 4) return null;
+    shuffleInPlace(opts);
+    return { kind: "kanji", id: it.id, type: "read", prompt: "How do you read 「" + it.kanji + "」?", options: opts, answer: it.kana, word: { kanji: it.kanji, kana: it.kana, ro: it.ro, en: it.en } };
+  }
+
   var N3 = "N3";
   function wordReadingQ(k) {
     var words = (k.examples || []).filter(function (e) { return e.kanji && e.kana && e.kanji !== e.kana && e.kanji.length > 1; });
